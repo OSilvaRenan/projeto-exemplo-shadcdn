@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import * as jose from "jose";
 
 interface Token {
   Usuario: string;
@@ -7,41 +7,55 @@ interface Token {
   Dominio: string;
 }
 
-export function middleware(req: NextRequest) {
-  const urlParams = new URLSearchParams(req.nextUrl.search);
+
+export async function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
   const cookie = req.cookies.get("token")?.value;
+  const authQuery = url.searchParams.get("auth");
 
-  const authQuery = urlParams.get("auth");
+  const secret = new TextEncoder().encode("Arqd7sn3eClbxtsa39RKDUfslUJTPjgN5q2Lxow3H1lInWpz5LqVaYD7Ql6pS7rrGlX4Hy8aT51TvOqnX+XagQ==");
+  const issuer = "Versa.Admin";
+  const audience = "Versa";
 
-  if (authQuery?.startsWith("Bearer ")) {
-    try {
-      const tokenString = decodeURIComponent(authQuery.replace("Bearer ", "").trim());
-      const token: Token = JSON.parse(tokenString);
+  try {
+    if (authQuery) {
+      const tokenString = decodeURIComponent(authQuery.trim());
 
-      if (token.Dominio != '' && token.Usuario != '' && token.Senha != '' && cookie == undefined) {
-        console.log(url);
-        url.search = '';
+      // Valida o JWT 
+      const { payload } = await jose.jwtVerify(tokenString, secret, {
+        issuer,
+        audience,
+      });
+
+      console.log("Token JWT válido:", payload);
+
+      if (!cookie) {
+        url.search = "";
         const response = NextResponse.redirect(url);
-        response.cookies.set("token", tokenString);
-        response.headers.set("token", tokenString);
+        response.cookies.set("token", tokenString, {
+          httpOnly: true,
+          // secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+        });
         return response;
-      } else if (token.Dominio != '' && token.Usuario != '' && token.Senha != '' && cookie != null) {
-        const response = NextResponse.next();
-        return response;
-      } else {
-        return NextResponse.redirect("http://localhost:3000/?redirectUrl=" + url.href);
       }
-    } catch (error) {
-      console.error("Erro ao analisar token:", error);
+
+      return NextResponse.next();
     }
-  }
-  if (cookie == null) {
+
+    if (cookie) {
+      await jose.jwtVerify(cookie, secret, { issuer, audience });
+      return NextResponse.next();
+    }
+
+    return NextResponse.redirect("http://localhost:3000/?redirectUrl=" + url.href);
+  } catch (error) {
+    console.error("Erro ao validar token JWT:", error);
     return NextResponse.redirect("http://localhost:3000/?redirectUrl=" + url.href);
   }
-
-  return NextResponse.next();
 }
+
 
 export const config = {
   matcher: "/:path*",

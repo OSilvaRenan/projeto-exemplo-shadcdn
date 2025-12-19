@@ -111,7 +111,7 @@ export default function TableItem({ data, onAddClick, onEditClick }: Props) {
                 </DropdownMenu>
                  <Button className="ml-4" onClick={onAddClick}>Novo</Button>
             </div>
-            <div className="rounded-md border border-zinc-700">
+            <div className="rounded-md border">
                 <Table>
                     <TableHeader>
                         {table.getHeaderGroups().map(headerGroup => (

@@ -24,17 +24,17 @@ export default function MenuLateral({
   itemSelecionado,
 }: Props) {
   return (
-    <div className="w-1/3 border-r border-zinc-700 p-6 overflow-y-auto">
+    <div className="w-1/3 border-r p-6 overflow-y-auto">
       <h2 className="text-xl font-medium mb-4">Cadastros</h2>
       <Input
         placeholder="Pesquisar Cadastros"
         value={buscaMenu}
         onChange={(e) => setBuscaMenu(e.target.value)}
-        className="bg-zinc-800 text-white placeholder-gray-400"
+
       />
-      <div className="flex flex-wrap gap-2 items-center mt-4 mb-4 text-sm text-gray-300">
+      <div className="flex flex-wrap gap-2 items-center mt-4 mb-4 text-sm ">
         <button
-          className={`bg-zinc-800 px-3 py-1 rounded ${grupoFiltroMenu === null ? "ring-2 ring-blue-600" : ""}`}
+          className={`hover:bg-muted px-3 py-1 rounded ${grupoFiltroMenu === null ? "ring-2 ring-primary" : ""}`}
           onClick={() => setGrupoFiltroMenu(null)}
         >
           Todos
@@ -42,7 +42,7 @@ export default function MenuLateral({
         {gruposFiltro.map((grupo) => (
           <button
             key={grupo}
-            className={`bg-zinc-800 px-3 py-1 rounded ${grupoFiltroMenu === grupo ? "ring-2 ring-blue-600" : ""}`}
+            className={`px-3 py-1 cursor-pointer hover:bg-muted rounded ${grupoFiltroMenu === grupo ? "ring-2 ring-primary" : ""}`}
             onClick={() => setGrupoFiltroMenu(grupo)}
           >
             {grupo}
@@ -54,12 +54,15 @@ export default function MenuLateral({
           <li
             key={item.id}
             onClick={() => setItemSelecionado(item)}
-            className={`p-4 cursor-pointer hover:bg-zinc-800 border-b border-zinc-700 ${
-              itemSelecionado?.id === item.id ? "bg-zinc-800" : ""
-            }`}
+            className={`p-4 cursor-pointer border-b relative ${itemSelecionado?.id === item.id
+                ? "ring-2 ring-primary z-10"
+                : "hover:bg-muted z-0"
+              }`}
           >
-            <div className="text-white font-medium">{item.nome}</div>
-            <div className="text-gray-400 text-sm">{item.descricao} · {item.grupo}</div>
+            <div>{item.nome}</div>
+            <div className="text-accent-foreground text-sm">
+              {item.descricao} · {item.grupo}
+            </div>
           </li>
         ))}
       </ul>

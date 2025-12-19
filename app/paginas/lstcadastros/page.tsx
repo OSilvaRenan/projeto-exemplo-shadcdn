@@ -49,7 +49,7 @@ export default function SistemaPage() {
   };
 
   return (
-    <div className="flex h-screen bg-zinc-900 text-white">
+    <div className="flex h-screen">
       <MenuLateral
         buscaMenu={buscaMenu}
         setBuscaMenu={setBuscaMenu}
